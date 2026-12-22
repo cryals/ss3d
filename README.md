@@ -1,50 +1,53 @@
-# SS14-3D · Skill Pack
+# SS14-3D · Arcade
 
-Как перенести визуальную логику космической станции из плоских спрайтов в объём. Руководство на русском, разборщик RSI и DMI и редактируемая сцена Blender с анимированным шлюзом.
+Блочная станция из игровых ассетов SS14. Те же пиксели костюма, маски, плитки и вывесок видны и сверху, и с высоты игрока. Внутри пакета есть сцена Blender, навык для Codex и инструменты для разбора RSI и DMI.
 
-[Скачать ZIP](https://github.com/cryals/ss3d/releases/latest/download/ss14-3d.zip) · [Открыть исходник Blender](gallery/dock.blend) · [Инструкции для агента](SKILL.md)
+[Скачать ZIP](https://github.com/cryals/ss3d/releases/latest/download/ss14-3d.zip) · [Сцена Blender](gallery/arcade.blend) · [Навык](SKILL.md) · [Авторы ассетов](gallery/sources.json)
 
-![Грузовой док 03](gallery/dock.png)
+![Вид от первого лица](gallery/player.png)
 
-| Внутри отсека | Проход в соседний модуль |
+## Одна комната, четыре камеры
+
+![Обзор без потолка](gallery/arcade.png)
+
+| Шлюз открыт | Инструмент игрока |
 |---|---|
-| ![Экипаж](gallery/crew.png) | ![Переход](gallery/transit.png) |
+| ![Проход](gallery/hall.png) | ![Ключ](gallery/tool.png) |
 
-## С чего начать
+[Позиции камер и кадры](references/cameras.md) · [Геометрия, цвета и экипировка](references/scene.md) · [Устройство RSI и DMI](references/atlas.md)
 
-- **Художнику** - [размеры, соединения стен, устройство шлюза и экипировка](references/scene.md).
-- **Аниматору** - [четыре камеры и ключевые кадры](references/cameras.md).
-- **Разработчику** - [порядок направлений, слои и длительность фаз](references/atlas.md).
+## Использовать навык
 
-## Установить навык
+Распакуй папку `ss14-3d` из ZIP в `~/.codex/skills/` или в `.agents/skills/` проекта. Открой новую сессию Codex и укажи каталог своего билда.
 
-Распакуй папку `ss14-3d` из ZIP в `~/.codex/skills/` или в `.agents/skills/` проекта. Проверь, что внутри неё сразу лежит SKILL.md. Открой новую сессию Codex. Пример запроса для первой сцены
+> $ss14-3d Собери из моего билда игровую комнату. Сохрани план, извлеки исходные слои экипировки и сделай объёмных людей с раздельными суставами. Покажи вид игрока и обзор без крыши.
 
-> $ss14-3d Спроектируй приёмную медотсека на 6 × 5 клеток. Проверь разворот носилок у шлюза. Покажи план сверху, вид с каталки и фасад с открытой дверью. Отдай .blend и укажи, какие размеры ты выбрал самостоятельно.
+## Открыть сцену или пересобрать её
 
-## Воспроизвести рендеры
-
-Из корня пакета запусти Blender 5.2 в фоновом режиме. Сцена строится с нуля в отдельном процессе. Последние аргументы задают каталог вывода и число сэмплов Cycles.
-
-```sh
-blender -b --factory-startup --python-exit-code 1 -P scripts/station.py -- build 8
-```
-
-Получишь dock.blend и четыре PNG 1400 × 1000. Для просмотра готовой сцены достаточно Blender. Все формы и материалы созданы скриптом, внешние текстуры не нужны.
-
-## Разобрать спрайты
-
-Для этой части установи Python 3.10+ и Pillow. Подставь локальный путь к папке RSI или файлу DMI. Без --out скрипт только перечисляет состояния.
+Готовый arcade.blend содержит геометрию и цвета граней. Для просмотра в Blender 5.2 выбери Rendered. Для пересборки нужны Python 3.10+, Pillow, Blender 5.2 и совместимое дерево Resources/Textures. Из корня пакета выполни команды, заменив путь к билду.
 
 ```sh
 python -m pip install Pillow
+python scripts/extract.py "/path/to/ss14" build/pixels
+blender -b --factory-startup --python-exit-code 1 -P scripts/pixel_station.py -- build/pixels build/render 6
+```
+
+Первый скрипт собирает слои, лист для сверки, данные персонажей и сведения об источниках. Второй строит сцену и рендерит четыре PNG 1600 × 900. После числа сэмплов можно перечислить камеры через пробел. Повторный запуск перезапишет одноимённые результаты. Состав и названия состояний зависят от форка. При несовпадении проверь их перед изменением рецепта.
+
+## Проверить отдельный атлас
+
+```sh
 python scripts/test_atlas.py
 python scripts/atlas.py "path/to/item.rsi" --out build/rsi
 python scripts/atlas.py "path/to/item.dmi" --out build/dmi
 ```
 
-Разборщик выдаёт PNG и atlas.json. Геометрию, точки крепления и глубину определяет художник. Демосцена построена независимо от извлечённых кадров. Коллизии, атмосфера и сетевое поведение в неё не входят.
+Укажи новый каталог для каждого экспорта. Без --out выводится только список состояний. Разборщик извлекает ячейки и время фаз, геометрию задаёт рецепт сцены. DMI поддерживается для разбора, демонстрация использует RSI и плитки PNG.
 
-![Фасад шлюза в масштабе персонажа](gallery/portal.png)
+## Источники и использование
 
-Неофициальный набор. Основа для разбора форматов - [Space Wizards Docs](https://github.com/space-wizards/docs), [RobustToolbox](https://github.com/space-wizards/RobustToolbox) и [SpacemanDMM](https://github.com/SpaceManiac/SpacemanDMM). Игровые атласы не входят в пакет.
+Графика взята из предоставленной сборки SS14 на ревизии `0ba75ebb4a05840c93b46a60047280ec96842df4`. Пути относительно Resources/Textures, авторы, исходные ссылки и лицензии указаны в [реестре](gallery/sources.json). Базовый проект - [Space Station 14](https://github.com/space-wizards/space-station-14).
+
+В сцене слои совмещены, частично тонированы, обрезаны и перенесены на объёмные поверхности с освещением. Исходные элементы имеют условия [CC0](https://creativecommons.org/publicdomain/zero/1.0/), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) и [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Адаптированная графика сцены и рендеры распространяются по [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). При передаче сохраняй сведения об авторах и изменениях.
+
+Разбор форматов опирается на [Space Wizards Docs](https://github.com/space-wizards/docs), [RobustToolbox](https://github.com/space-wizards/RobustToolbox) и [SpacemanDMM](https://github.com/SpaceManiac/SpacemanDMM).
