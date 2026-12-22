@@ -45,11 +45,22 @@ for key in ('gray','dark'):
     add(key,get('Tiles/Basic/'+key.title()+'/'+key))
 wall='Structures/Walls/solid-reinforced'
 joined=stack(*(get(wall,'wall'+n,d) for n,d in zip('2211','SNEW')))
-add('wall',joined.crop((0,16,32,32)),False)
+def square(img,bands):
+    face=img.crop((0,16,32,32))
+    result=Image.new('RGBA',(32,32))
+    offset=0
+    for y in range(16):
+        copies=9 if y in bands else 1
+        result.paste(face.crop((0,y,32,y+1)).resize((32,copies),0),(0,offset))
+        offset+=copies
+    assert offset==32
+    return result
+
+add('wall',square(joined,(8,9)),False)
 door='Structures/Doors/Airlocks/Standard/centcomm-base'
-add('door',get(door,'closed','N').crop((0,16,32,32)),False)
+add('door',square(get(door,'closed','N'),(6,10)),False)
 for i in range(9):
-    add('phase'+str(i),get(door,'opening','N',i).crop((0,16,32,32)),False)
+    add('phase'+str(i),square(get(door,'opening','N',i),(6,10)),False)
 machines='Structures/Machines/'
 for key in ('snack','soda'):
     path=machines+'VendingMachines/'+key
